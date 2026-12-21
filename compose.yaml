@@ -1,0 +1,23 @@
+services:
+  video-demo:
+    build: .
+    environment:
+      HF_HUB_VERBOSITY: error
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+    volumes:
+      - .:/workspace
+      - ./data:/data
+      - m2-cache:/root/.m2
+      - stt-cache:/root/.cache/huggingface
+    command:
+      - sh
+      - -c
+      - |
+        mkdir -p /app
+        cp /workspace/transcribe.py /app/transcribe.py
+        mvn -q -DskipTests compile dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt
+        java -cp "target/classes:$(cat /tmp/cp.txt)" demo.App /data/sample.mp4 /data/clip.mp4
+
+volumes:
+  m2-cache:
+  stt-cache:
